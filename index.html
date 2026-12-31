@@ -148,7 +148,14 @@ $("resetBtn").addEventListener("click",()=>{
   $("bgInput").value="";$("audioInput").value="";$("audio").pause();$("audio").removeAttribute("src");$("audioStatus").textContent="Belum ada lagu dipilih";playing=false;$("musicToggle").textContent="♫ Play music";$("page").style.removeProperty("--bg-image");update();
 });
 function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
-$("shareBtn").addEventListener("click",()=>showToast("Untuk membagikan, upload file HTML ini dan aset pilihanmu ke hosting."));
+$("shareBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    showToast("Link berhasil dicopy! ✨");
+  } catch (error) {
+    showToast("Gagal copy. Coba buka lewat HTTPS.");
+  }
+});
 update();
 </script>
 </body>
