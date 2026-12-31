@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>A Little Bit of Magic ✦</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root{--gold:#d8b875;--cream:#f2e8d5;--night:#101827;--panel:rgba(13,20,34,.78)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#101827;color:var(--cream);font-family:Inter,system-ui,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.page{min-height:100vh;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,rgba(8,13,25,.83),rgba(13,23,40,.55)),var(--bg-image,radial-gradient(ellipse at 50% 15%,#34435a 0,#172238 42%,#090f1b 100%));background-size:cover;background-position:center;transition:background-image .3s}
+.page:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 72% 12%,#f5dca4 98%,transparent),radial-gradient(2px 2px at 84% 62%,#fff 98%,transparent),radial-gradient(1px 1px at 31% 74%,#fff 98%,transparent),radial-gradient(1px 1px at 55% 43%,#f5dca4 98%,transparent);background-size:260px 220px;opacity:.7}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,5vw,70px);gap:14px}
+.brand{font-family:"Cormorant Garamond",serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-size:17px}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid rgba(216,184,117,.5);background:rgba(14,22,37,.65);color:var(--cream);padding:10px 15px;border-radius:999px;font-size:12px;letter-spacing:.04em;transition:.2s}
+.btn:hover{background:rgba(216,184,117,.15);transform:translateY(-1px)}
+.btn.primary{background:var(--gold);color:#171b25;border-color:var(--gold);font-weight:700}
+.layout{width:min(1100px,calc(100% - 36px));margin:clamp(28px,6vh,72px) auto 70px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr);gap:clamp(28px,6vw,76px);align-items:center}
+.eyebrow{color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font-size:10px;font-weight:700}
+h1{font:500 clamp(50px,8vw,100px)/.9 "Cormorant Garamond",serif;margin:22px 0;color:#f5ead7;max-width:700px;text-shadow:0 5px 28px #0008}
+h1 em{color:var(--gold);font-style:italic}
+.rule{width:90px;height:1px;background:var(--gold);margin:25px 0}
+.message{font:400 clamp(19px,2.3vw,26px)/1.55 "Cormorant Garamond",serif;white-space:pre-wrap;max-width:620px;color:#f1e7d7}
+.signature{font:italic 22px "Cormorant Garamond",serif;color:var(--gold);margin-top:26px}
+.seal{width:100%;max-width:330px;aspect-ratio:1;margin:auto;border:1px solid #d8b87588;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,rgba(216,184,117,.13),rgba(10,18,31,.5) 65%);box-shadow:0 0 70px #d8b87516,inset 0 0 40px #d8b87512}
+.seal:before,.seal:after{content:"";position:absolute;inset:15px;border:1px solid #d8b87566;border-radius:50%}
+.seal:after{inset:30px;border-style:dashed;opacity:.5}
+.seal-inner{text-align:center;z-index:1}
+.seal .star{font-size:54px;color:var(--gold);display:block}
+.seal small{letter-spacing:.3em;color:var(--gold);font-size:9px}
+.seal strong{display:block;font:500 29px "Cormorant Garamond",serif;margin-top:8px}
+.editor{width:min(900px,calc(100% - 36px));margin:0 auto 50px;padding:22px;background:var(--panel);border:1px solid #d8b87555;border-radius:18px;backdrop-filter:blur(16px);box-shadow:0 20px 80px #0004}
+.editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.editor h2{font:600 24px "Cormorant Garamond",serif;margin:0;color:var(--gold)}
+.hint{font-size:11px;color:#b9b5ad}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#d8c9aa}
+input[type=text],textarea{width:100%;border:1px solid #ffffff26;background:#0b1220;color:#f5ead7;border-radius:9px;padding:12px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:105px;resize:vertical;line-height:1.5}
+input[type=file]{width:100%;color:#c9c2b6;font-size:12px}
+.filebox{border:1px dashed #d8b87566;padding:12px;border-radius:9px;background:#ffffff08}
+.editor-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.music{display:flex;align-items:center;gap:9px;color:#d8c9aa;font-size:12px}
+.footer{text-align:center;color:#aaa397;font-size:10px;letter-spacing:.12em;padding:0 20px 24px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#f0dfbd;color:#172033;padding:10px 16px;border-radius:99px;font-size:12px;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:720px){.topbar{padding:17px 18px}.layout{grid-template-columns:1fr;text-align:center;margin-top:30px;gap:35px}.rule{margin:22px auto}.message{margin:auto}.signature{margin-top:20px}.seal{max-width:210px}.seal .star{font-size:38px}.seal strong{font-size:22px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.editor{padding:17px}.editor-head{align-items:flex-start;flex-direction:column}.top-actions .btn{padding:9px 11px;font-size:10px}h1{font-size:clamp(52px,15vw,78px)}}
+@media(prefers-reduced-motion:no-preference){.seal{animation:float 7s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="topbar">
+    <div class="brand">✦ The enchanted letter</div>
+    <div class="top-actions">
+      <button class="btn" id="musicToggle" type="button">♫ Play music</button>
+      <button class="btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section>
+      <div class="eyebrow" id="eyebrow">A message from the wizarding world</div>
+      <h1 id="headline">A little<br><em>magic</em> for you.</h1>
+      <div class="rule"></div>
+      <p class="message" id="message">Di antara jutaan bintang dan rahasia semesta, semoga kamu selalu menemukan alasan untuk tersenyum. May your days be full of wonder, courage, and a little bit of magic.</p>
+      <div class="signature" id="signature">— from someone who cares ✦</div>
+    </section>
+    <aside class="seal" aria-label="Magical emblem">
+      <div class="seal-inner"><span class="star">✧</span><small>EST. IN A MAGICAL WORLD</small><strong id="sealName">For You</strong><small>✦ ALWAYS ✦</small></div>
+    </aside>
+  </main>
+
+  <section class="editor" aria-label="Customize your greeting">
+    <div class="editor-head">
+      <h2>Make it yours ✦</h2>
+      <div class="hint">Edit pesan, ganti background, dan tambahkan lagu.</div>
+    </div>
+    <div class="fields">
+      <div class="field"><label for="toInput">Nama / panggilan</label><input id="toInput" type="text" maxlength="36" value="For You" placeholder="Untuk siapa?"></div>
+      <div class="field"><label for="titleInput">Judul ucapan</label><input id="titleInput" type="text" maxlength="60" value="A little magic for you." placeholder="Tulis judul..."></div>
+      <div class="field full"><label for="messageInput">Isi pesan</label><textarea id="messageInput" maxlength="1200">Di antara jutaan bintang dan rahasia semesta, semoga kamu selalu menemukan alasan untuk tersenyum. May your days be full of wonder, courage, and a little bit of magic.</textarea></div>
+      <div class="field"><label for="fromInput">Dari</label><input id="fromInput" type="text" maxlength="50" value="from someone who cares ✦"></div>
+      <div class="field"><label for="eyebrowInput">Teks kecil di atas judul</label><input id="eyebrowInput" type="text" maxlength="60" value="A message from the wizarding world"></div>
+      <div class="field"><label>Foto background (JPG / PNG)</label><div class="filebox"><input id="bgInput" type="file" accept="image/*"></div></div>
+      <div class="field"><label>Lagu / audio (MP3 / audio)</label><div class="filebox"><input id="audioInput" type="file" accept="audio/*"></div></div>
+    </div>
+    <div class="editor-foot">
+      <div class="music">♫ <span id="audioStatus">Belum ada lagu dipilih</span></div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn" id="resetBtn" type="button">Reset</button>
+        <button class="btn primary" id="shareBtn" type="button">Copy page link</button>
+      </div>
+    </div>
+    <audio id="audio" loop></audio>
+  </section>
+  <footer class="footer">A SMALL NOTE, WRAPPED IN A LITTLE MAGIC ✦</footer>
+</div>
+<div class="toast" id="toast">Copied!</div>
+<script>
+const $=id=>document.getElementById(id);
+const defaults={to:"For You",title:"A little magic for you.",message:"Di antara jutaan bintang dan rahasia semesta, semoga kamu selalu menemukan alasan untuk tersenyum. May your days be full of wonder, courage, and a little bit of magic.",from:"from someone who cares ✦",eyebrow:"A message from the wizarding world"};
+function update(){
+  const to=$("toInput").value.trim()||"For You";
+  const title=$("titleInput").value.trim()||"A little magic for you.";
+  $("sealName").textContent=to;
+  const words=title.split(/\s+/); 
+  $("headline").innerHTML="";
+  const first=words.slice(0,Math.max(1,words.length-1)).join(" ");
+  const last=words.length>1?words[words.length-1]:"";
+  const top=document.createTextNode(first+" ");
+  $("headline").appendChild(top);
+  if(last){const em=document.createElement("em");em.textContent=last;$("headline").appendChild(em);}
+  $("message").textContent=$("messageInput").value;
+  $("signature").textContent="— "+($("fromInput").value.trim()||"from someone who cares ✦");
+  $("eyebrow").textContent=$("eyebrowInput").value;
+}
+["toInput","titleInput","messageInput","fromInput","eyebrowInput"].forEach(id=>$(id).addEventListener("input",update));
+$("bgInput").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file);$("page").style.setProperty("--bg-image",`url("${url}")`);
+});
+let playing=false;
+$("audioInput").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  $("audio").src=URL.createObjectURL(file);$("audioStatus").textContent=file.name;
+  $("musicToggle").textContent="♫ Play music";playing=false;
+});
+$("musicToggle").addEventListener("click",async()=>{
+  const a=$("audio");
+  if(!a.src){showToast("Pilih file lagu dulu ya ✦");return;}
+  if(playing){a.pause();playing=false;$("musicToggle").textContent="♫ Play music";}
+  else{try{await a.play();playing=true;$("musicToggle").textContent="Ⅱ Pause music";}catch(e){showToast("Browser belum bisa memutar audio ini.");}}
+});
+$("fullscreenBtn").addEventListener("click",async()=>{
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){showToast("Fullscreen tidak tersedia di browser ini.");}
+});
+$("resetBtn").addEventListener("click",()=>{
+  $("toInput").value=defaults.to;$("titleInput").value=defaults.title;$("messageInput").value=defaults.message;$("fromInput").value=defaults.from;$("eyebrowInput").value=defaults.eyebrow;
+  $("bgInput").value="";$("audioInput").value="";$("audio").pause();$("audio").removeAttribute("src");$("audioStatus").textContent="Belum ada lagu dipilih";playing=false;$("musicToggle").textContent="♫ Play music";$("page").style.removeProperty("--bg-image");update();
+});
+function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
+$("shareBtn").addEventListener("click",()=>showToast("Untuk membagikan, upload file HTML ini dan aset pilihanmu ke hosting."));
+update();
+</script>
+</body>
+</html>
