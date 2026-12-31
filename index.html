@@ -106,57 +106,200 @@ input[type=file]{width:100%;color:#c9c2b6;font-size:12px}
 </div>
 <div class="toast" id="toast">Copied!</div>
 <script>
-const $=id=>document.getElementById(id);
-const defaults={to:"For You",title:"A little magic for you.",message:"Di antara jutaan bintang dan rahasia semesta, semoga kamu selalu menemukan alasan untuk tersenyum. May your days be full of wonder, courage, and a little bit of magic.",from:"from someone who cares ✦",eyebrow:"A message from the wizarding world"};
-function update(){
-  const to=$("toInput").value.trim()||"For You";
-  const title=$("titleInput").value.trim()||"A little magic for you.";
-  $("sealName").textContent=to;
-  const words=title.split(/\s+/); 
-  $("headline").innerHTML="";
-  const first=words.slice(0,Math.max(1,words.length-1)).join(" ");
-  const last=words.length>1?words[words.length-1]:"";
-  const top=document.createTextNode(first+" ");
-  $("headline").appendChild(top);
-  if(last){const em=document.createElement("em");em.textContent=last;$("headline").appendChild(em);}
-  $("message").textContent=$("messageInput").value;
-  $("signature").textContent="— "+($("fromInput").value.trim()||"from someone who cares ✦");
-  $("eyebrow").textContent=$("eyebrowInput").value;
-}
-["toInput","titleInput","messageInput","fromInput","eyebrowInput"].forEach(id=>$(id).addEventListener("input",update));
-$("bgInput").addEventListener("change",e=>{
-  const file=e.target.files[0];if(!file)return;
-  const url=URL.createObjectURL(file);$("page").style.setProperty("--bg-image",`url("${url}")`);
-});
-let playing=false;
-$("audioInput").addEventListener("change",e=>{
-  const file=e.target.files[0];if(!file)return;
-  $("audio").src=URL.createObjectURL(file);$("audioStatus").textContent=file.name;
-  $("musicToggle").textContent="♫ Play music";playing=false;
-});
-$("musicToggle").addEventListener("click",async()=>{
-  const a=$("audio");
-  if(!a.src){showToast("Pilih file lagu dulu ya ✦");return;}
-  if(playing){a.pause();playing=false;$("musicToggle").textContent="♫ Play music";}
-  else{try{await a.play();playing=true;$("musicToggle").textContent="Ⅱ Pause music";}catch(e){showToast("Browser belum bisa memutar audio ini.");}}
-});
-$("fullscreenBtn").addEventListener("click",async()=>{
-  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){showToast("Fullscreen tidak tersedia di browser ini.");}
-});
-$("resetBtn").addEventListener("click",()=>{
-  $("toInput").value=defaults.to;$("titleInput").value=defaults.title;$("messageInput").value=defaults.message;$("fromInput").value=defaults.from;$("eyebrowInput").value=defaults.eyebrow;
-  $("bgInput").value="";$("audioInput").value="";$("audio").pause();$("audio").removeAttribute("src");$("audioStatus").textContent="Belum ada lagu dipilih";playing=false;$("musicToggle").textContent="♫ Play music";$("page").style.removeProperty("--bg-image");update();
-});
-function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
-$("shareBtn").addEventListener("click", async () => {
+
+const $ = id => document.getElementById(id);
+
+const defaults = {
+  to: "For You",
+  title: "A little magic for you.",
+  message: "Di antara jutaan bintang dan rahasia semesta, semoga kamu selalu menemukan alasan untuk tersenyum. May your days be full of wonder, courage, and a little bit of magic.",
+  from: "from someone who cares ✦",
+  eyebrow: "A message from the wizarding world"
+};
+
+// Membaca surat personal dari URL
+function loadSharedLetter() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const raw = params.get("letter");
+
+  if (!raw) return false;
+
   try {
-    await navigator.clipboard.writeText(window.location.href);
-    showToast("Link berhasil dicopy! ✨");
+    const data = JSON.parse(raw);
+
+    $("toInput").value = data.to || defaults.to;
+    $("titleInput").value = data.title || defaults.title;
+    $("messageInput").value = data.message || defaults.message;
+    $("fromInput").value = data.from || defaults.from;
+    $("eyebrowInput").value = data.eyebrow || defaults.eyebrow;
+
+    // Sembunyikan editor untuk penerima
+    $("editor").style.display = "none";
+
+    return true;
   } catch (error) {
-    showToast("Gagal copy. Coba buka lewat HTTPS.");
+    console.error("Letter error:", error);
+    return false;
+  }
+}
+
+// Update tampilan ucapan
+function update() {
+  const to = $("toInput").value.trim() || "For You";
+  const title = $("titleInput").value.trim() || "A little magic for you.";
+
+  $("sealName").textContent = to;
+
+  const words = title.split(/\s+/);
+  $("headline").textContent = "";
+
+  const first = words.slice(0, -1).join(" ");
+  const last = words.length > 1 ? words[words.length - 1] : words[0];
+
+  if (words.length > 1) {
+    $("headline").appendChild(document.createTextNode(first + " "));
+  }
+
+  const em = document.createElement("em");
+  em.textContent = last;
+  $("headline").appendChild(em);
+
+  $("message").textContent = $("messageInput").value;
+  $("signature").textContent =
+    "— " + ($("fromInput").value.trim() || "from someone who cares ✦");
+
+  $("eyebrow").textContent = $("eyebrowInput").value;
+}
+
+// Input editor
+["toInput", "titleInput", "messageInput", "fromInput", "eyebrowInput"]
+.forEach(id => {
+  $(id).addEventListener("input", update);
+});
+
+// Background upload
+$("bgInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const url = URL.createObjectURL(file);
+  $("page").style.setProperty("--bg-image", `url("${url}")`);
+});
+
+// Music
+let playing = false;
+
+$("audioInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  $("audio").src = URL.createObjectURL(file);
+  $("audioStatus").textContent = file.name;
+});
+
+$("musicToggle").addEventListener("click", async () => {
+  const audio = $("audio");
+
+  if (!audio.src) {
+    showToast("Pilih lagu terlebih dahulu ✦");
+    return;
+  }
+
+  if (playing) {
+    audio.pause();
+    playing = false;
+    $("musicToggle").textContent = "♫ Play music";
+  } else {
+    try {
+      await audio.play();
+      playing = true;
+      $("musicToggle").textContent = "Ⅱ Pause music";
+    } catch (error) {
+      showToast("Audio gagal diputar.");
+    }
   }
 });
+
+// Fullscreen
+$("fullscreenBtn").addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    showToast("Fullscreen tidak tersedia.");
+  }
+});
+
+// Reset
+$("resetBtn").addEventListener("click", () => {
+  Object.keys(defaults).forEach(key => {
+    const ids = {
+      to: "toInput",
+      title: "titleInput",
+      message: "messageInput",
+      from: "fromInput",
+      eyebrow: "eyebrowInput"
+    };
+    $(ids[key]).value = defaults[key];
+  });
+
+  $("bgInput").value = "";
+  $("audioInput").value = "";
+  $("audio").pause();
+  $("audio").removeAttribute("src");
+  $("audioStatus").textContent = "Belum ada lagu dipilih";
+  $("page").style.removeProperty("--bg-image");
+
+  playing = false;
+  $("musicToggle").textContent = "♫ Play music";
+
+  update();
+});
+
+function showToast(msg) {
+  const toast = $("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 1900);
+}
+
+// Generate personal link
+$("shareBtn").addEventListener("click", async () => {
+  const data = {
+    to: $("toInput").value,
+    title: $("titleInput").value,
+    message: $("messageInput").value,
+    from: $("fromInput").value,
+    eyebrow: $("eyebrowInput").value
+  };
+
+  const shareUrl = new URL(window.location.href);
+
+  shareUrl.hash = "letter=" + encodeURIComponent(
+    JSON.stringify(data)
+  );
+
+  try {
+    await navigator.clipboard.writeText(shareUrl.toString());
+    showToast("Personal letter link copied! ✨");
+  } catch (error) {
+    window.prompt(
+      "Copy your personal letter link:",
+      shareUrl.toString()
+    );
+  }
+});
+
+// Detect recipient mode
+loadSharedLetter();
 update();
+
 </script>
 </body>
 </html>
