@@ -548,14 +548,23 @@ function setBackground(url) {
    LOAD SHARED LETTER
 ========================================= */
 
-function loadSharedLetter() {
-  const raw = new URLSearchParams(location.hash.slice(1)).get("letter");
 
-  if (!raw) return false;
+async function loadSharedLetter() {
+  const params = new URLSearchParams(location.search);
+  const letterId = params.get("id");
+
+  if (!letterId) return false;
 
   try {
-    // URLSearchParams sudah melakukan decoding.
-    const data = JSON.parse(raw);
+    const { data: row, error } = await supabase
+      .from("letters")
+      .select("content")
+      .eq("id", letterId)
+      .single();
+
+    if (error) throw error;
+
+    const data = row.content;
 
     if (typeof data.to === "string") $("toInput").value = data.to;
     if (typeof data.title === "string") $("titleInput").value = data.title;
@@ -563,12 +572,12 @@ function loadSharedLetter() {
     if (typeof data.from === "string") $("fromInput").value = data.from;
     if (typeof data.eyebrow === "string") $("eyebrowInput").value = data.eyebrow;
 
-    if (typeof data.backgroundUrl === "string") {
+    if (data.backgroundUrl) {
       backgroundUrl = data.backgroundUrl;
       setBackground(backgroundUrl);
     }
 
-    if (typeof data.audioUrl === "string") {
+    if (data.audioUrl) {
       audioUrl = data.audioUrl;
       $("audio").src = audioUrl;
       $("audioStatus").textContent = "Audio dari pengirim tersedia ✦";
@@ -579,10 +588,12 @@ function loadSharedLetter() {
     return true;
 
   } catch (error) {
-    console.error("Could not load shared letter:", error);
+    console.error("Load letter error:", error);
+    showToast("Surat gagal dimuat. Coba periksa link.");
     return false;
   }
 }
+
 
 /* =========================================
    UPDATE LETTER PREVIEW
@@ -857,24 +868,41 @@ $("shareBtn").addEventListener("click", async () => {
       );
     }
 
-    const data = {
-      to: $("toInput").value,
-      title: $("titleInput").value,
-      message: $("messageInput").value,
-      from: $("fromInput").value,
-      eyebrow: $("eyebrowInput").value,
+   
+const data = {
+  to: $("toInput").value,
+  title: $("titleInput").value,
+  message: $("messageInput").value,
+  from: $("fromInput").value,
+  eyebrow: $("eyebrowInput").value,
+  backgroundUrl: finalBackgroundUrl,
+  audioUrl: finalAudioUrl
+};
 
-      backgroundUrl: finalBackgroundUrl,
-      audioUrl: finalAudioUrl
-    };
+// Simpan isi surat ke Supabase Database
+const { data: savedLetter, error } = await supabase
+  .from("letters")
+  .insert({ content: data })
+  .select("id")
+  .single();
 
-    const shareUrl = new URL(window.location.href);
+if (error) throw error;
 
-    shareUrl.hash = "letter=" + encodeURIComponent(
-      JSON.stringify(data)
-    );
+// Buat link pendek menggunakan ID surat
+const shareUrl = new URL(window.location.href);
 
-    await navigator.clipboard.writeText(shareUrl.toString());
+shareUrl.hash = "";
+shareUrl.search = "";
+shareUrl.searchParams.set("id", savedLetter.id);
+
+await navigator.clipboard.writeText(shareUrl.toString());
+
+// Simpan URL media untuk penggunaan berikutnya
+backgroundUrl = finalBackgroundUrl;
+audioUrl = finalAudioUrl;
+
+showToast("Link pendek berhasil disalin! ✨");
+
 
     // Simpan URL media untuk share berikutnya.
     backgroundUrl = finalBackgroundUrl;
@@ -917,8 +945,7 @@ function showToast(message) {
    START
 ========================================= */
 
-loadSharedLetter();
-
+await loadSharedLetter();
 update();
 
 </script>
