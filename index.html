@@ -160,55 +160,103 @@ h1 em {
   margin-top: 26px;
 }
 
-.seal {
+/* VINYL RECORD */
+.vinyl {
   width: 100%;
   max-width: 330px;
   aspect-ratio: 1;
   margin: auto;
+  display: grid;
+  place-items: center;
+}
+
+.vinyl-disc {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   border: 1px solid #d8b87588;
+  background:
+    repeating-radial-gradient(circle at center,
+      #171a20 0 2px, #080b10 3px 5px, #20232a 6px 7px, #090c12 8px 10px);
+  box-shadow: 0 0 70px #d8b87516, inset 0 0 35px #000, 0 18px 45px #0008;
+  animation: vinyl-spin 14s linear infinite;
+}
+
+.vinyl-disc::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 1px solid #d8b87555;
+  border-radius: 50%;
+  box-shadow: inset 0 0 25px #ffffff0a;
+  pointer-events: none;
+}
+
+.vinyl-disc::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border: 1px solid #ffffff12;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.vinyl-label {
+  width: 53%;
+  aspect-ratio: 1;
+  border: 1px solid #d8b875;
   border-radius: 50%;
   display: grid;
   place-items: center;
   position: relative;
-  background: radial-gradient(circle,rgba(216,184,117,.13),rgba(10,18,31,.5) 65%);
-  box-shadow: 0 0 70px #d8b87516,inset 0 0 40px #d8b87512;
+  overflow: hidden;
+  z-index: 1;
+  background: radial-gradient(circle, #293044, #101827 75%);
+  box-shadow: 0 0 0 5px #090c12, 0 0 0 6px #d8b87566;
 }
 
-.seal:before,.seal:after {
-  content: "";
+.vinyl-gif {
   position: absolute;
-  inset: 15px;
-  border: 1px solid #d8b87566;
-  border-radius: 50%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.seal:after {
-  inset: 30px;
-  border-style: dashed;
-  opacity: .5;
-}
+.vinyl-gif[hidden] { display: none; }
 
 .seal-inner {
   text-align: center;
-  z-index: 1;
+  z-index: 2;
+  position: relative;
+  padding: 8px;
+  text-shadow: 0 2px 8px #000;
 }
 
-.seal .star {
-  font-size: 54px;
+.seal-inner .star {
+  font-size: 40px;
   color: var(--gold);
   display: block;
 }
 
-.seal small {
-  letter-spacing: .3em;
+.seal-inner small {
+  letter-spacing: .2em;
   color: var(--gold);
-  font-size: 9px;
+  font-size: 7px;
 }
 
-.seal strong {
+.seal-inner strong {
   display: block;
-  font: 500 29px "Cormorant Garamond",serif;
-  margin-top: 8px;
+  font: 500 23px "Cormorant Garamond",serif;
+  margin-top: 6px;
+}
+
+@keyframes vinyl-spin {
+  to { transform: rotate(360deg); }
 }
 
 .editor {
@@ -357,8 +405,8 @@ input[type=file] {
   .message { margin: auto; }
   .signature { margin-top: 20px; }
   .seal { max-width: 210px; }
-  .seal .star { font-size: 38px; }
-  .seal strong { font-size: 22px; }
+  .seal-inner .star { font-size: 38px; }
+  .seal-inner strong { font-size: 22px; }
 
   .fields { grid-template-columns: 1fr; }
   .field.full { grid-column: auto; }
@@ -378,14 +426,8 @@ input[type=file] {
   h1 { font-size: clamp(52px,15vw,78px); }
 }
 
-@media(prefers-reduced-motion:no-preference) {
-  .seal {
-    animation: float 7s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    50% { transform: translateY(-8px); }
-  }
+@media(prefers-reduced-motion:reduce) {
+  .vinyl-disc { animation: none; }
 }
 </style>
 </head>
@@ -415,12 +457,17 @@ input[type=file] {
     <div class="signature" id="signature">— from someone who cares ✦</div>
   </section>
 
-  <aside class="seal" aria-label="Magical emblem">
-    <div class="seal-inner">
-      <span class="star">✧</span>
-      <small>EST. IN A MAGICAL WORLD</small>
-      <strong id="sealName">For You</strong>
-      <small>✦ ALWAYS ✦</small>
+  <aside class="vinyl" aria-label="Spinning magical vinyl record">
+    <div class="vinyl-disc">
+      <div class="vinyl-label">
+        <img id="gifPreview" class="vinyl-gif" alt="GIF pada label piringan hitam" hidden>
+        <div class="seal-inner">
+          <span class="star">✧</span>
+          <small>EST. IN A MAGICAL WORLD</small>
+          <strong id="sealName">For You</strong>
+          <small>✦ ALWAYS ✦</small>
+        </div>
+      </div>
     </div>
   </aside>
 </main>
@@ -471,6 +518,14 @@ input[type=file] {
       <div class="filebox">
         <input id="audioInput" type="file" accept="audio/*">
       </div>
+    </div>
+
+    <div class="field full">
+      <label>GIF untuk label piringan hitam</label>
+      <div class="filebox">
+        <input id="gifInput" type="file" accept="image/gif">
+      </div>
+      <div class="hint">GIF akan tampil bergerak di lingkaran tengah vinyl. Maksimal 20 MB.</div>
     </div>
 
   </div>
@@ -525,9 +580,11 @@ let playing = false;
 
 let backgroundUrl = null;
 let audioUrl = null;
+let gifUrl = null;
 
 let localBgPreview = null;
 let localAudioPreview = null;
+let localGifPreview = null;
 
 /* =========================================
    BACKGROUND DISPLAY
@@ -581,6 +638,12 @@ async function loadSharedLetter() {
       audioUrl = data.audioUrl;
       $("audio").src = audioUrl;
       $("audioStatus").textContent = "Audio dari pengirim tersedia ✦";
+    }
+
+    if (data.gifUrl) {
+      gifUrl = data.gifUrl;
+      $("gifPreview").src = gifUrl;
+      $("gifPreview").hidden = false;
     }
 
     $("editor").style.display = "none";
@@ -685,6 +748,36 @@ $("audioInput").addEventListener("change", event => {
 
   playing = false;
   $("musicToggle").textContent = "♫ Play music";
+});
+
+/* =========================================
+   GIF FILE PREVIEW
+========================================= */
+
+$("gifInput").addEventListener("change", event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (file.type !== "image/gif") {
+    showToast("Pilih file GIF ya ✦");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 20 * 1024 * 1024) {
+    showToast("Ukuran GIF maksimal 20 MB ya.");
+    event.target.value = "";
+    return;
+  }
+
+  if (localGifPreview) URL.revokeObjectURL(localGifPreview);
+
+  localGifPreview = URL.createObjectURL(file);
+  gifUrl = null;
+
+  $("gifPreview").src = localGifPreview;
+  $("gifPreview").hidden = false;
 });
 
 /* =========================================
@@ -802,6 +895,7 @@ $("resetBtn").addEventListener("click", () => {
 
   $("bgInput").value = "";
   $("audioInput").value = "";
+  $("gifInput").value = "";
 
   $("audio").pause();
   $("audio").removeAttribute("src");
@@ -811,12 +905,18 @@ $("resetBtn").addEventListener("click", () => {
 
   if (localBgPreview) URL.revokeObjectURL(localBgPreview);
   if (localAudioPreview) URL.revokeObjectURL(localAudioPreview);
+  if (localGifPreview) URL.revokeObjectURL(localGifPreview);
 
   localBgPreview = null;
   localAudioPreview = null;
+  localGifPreview = null;
 
   backgroundUrl = null;
   audioUrl = null;
+  gifUrl = null;
+
+  $("gifPreview").removeAttribute("src");
+  $("gifPreview").hidden = true;
 
   playing = false;
 
@@ -844,9 +944,11 @@ $("shareBtn").addEventListener("click", async () => {
 
     const bgFile = $("bgInput").files[0];
     const audioFile = $("audioInput").files[0];
+    const gifFile = $("gifInput").files[0];
 
     let finalBackgroundUrl = backgroundUrl;
     let finalAudioUrl = audioUrl;
+    let finalGifUrl = gifUrl;
 
     // Upload background baru jika dipilih.
     if (bgFile) {
@@ -869,6 +971,16 @@ $("shareBtn").addEventListener("click", async () => {
     }
 
    
+    // Upload GIF label baru jika dipilih.
+    if (gifFile) {
+      showToast("Meng-upload GIF...");
+
+      finalGifUrl = await uploadMedia(
+        gifFile,
+        "gifs"
+      );
+    }
+
 const data = {
   to: $("toInput").value,
   title: $("titleInput").value,
@@ -876,7 +988,8 @@ const data = {
   from: $("fromInput").value,
   eyebrow: $("eyebrowInput").value,
   backgroundUrl: finalBackgroundUrl,
-  audioUrl: finalAudioUrl
+  audioUrl: finalAudioUrl,
+  gifUrl: finalGifUrl
 };
 
 // Simpan isi surat ke Supabase Database
@@ -900,6 +1013,7 @@ await navigator.clipboard.writeText(shareUrl.toString());
 // Simpan URL media untuk penggunaan berikutnya
 backgroundUrl = finalBackgroundUrl;
 audioUrl = finalAudioUrl;
+gifUrl = finalGifUrl;
 
 showToast("Link pendek berhasil disalin! ✨");
 
